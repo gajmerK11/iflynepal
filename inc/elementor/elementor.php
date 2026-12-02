@@ -807,3 +807,68 @@ function iflynepal_elementor_seed_layout( $value, $object_id, $meta_key ) {
 	return array( wp_json_encode( $layout ) );
 }
 add_filter( 'get_post_metadata', 'iflynepal_elementor_seed_layout', 10, 3 );
+
+/**
+ * Prints the theme's stylesheets after Elementor's.
+ *
+ * Elementor ships a reset for every image inside its layouts (`.elementor img`:
+ * height auto, no radius, no shadow) with the same weight as the theme's own
+ * image rules, so whichever sheet prints last wins. Elementor's printed last,
+ * and the theme's section images (cards, covers) lost their height and corners.
+ * Moving the theme's sheets after Elementor's gives the theme the last word
+ * again, and only where Elementor's stylesheet is on the page at all.
+ *
+ * @param string[] $handles Style handles in the order they will print.
+ * @return string[]
+ */
+function iflynepal_elementor_style_order( $handles ) {
+	if ( ! in_array( 'elementor-frontend', $handles, true ) ) {
+		return $handles;
+	}
+
+	$styles = wp_styles();
+	$ours   = array();
+	$rest   = array();
+	$last   = -1;
+
+	foreach ( $handles as $handle ) {
+		if ( 0 === strpos( $handle, 'iflynepal-' ) ) {
+			$ours[] = $handle;
+			continue;
+		}
+
+		$rest[] = $handle;
+		$src    = isset( $styles->registered[ $handle ] ) ? (string) $styles->registered[ $handle ]->src : '';
+
+		if ( false !== strpos( $src, '/elementor' ) ) {
+			$last = count( $rest ) - 1;
+		}
+	}
+
+	array_splice( $rest, $last + 1, 0, $ours );
+
+	return $rest;
+}
+add_filter( 'print_styles_array', 'iflynepal_elementor_style_order', 20 );
+
+/**
+ * Loads the theme's image rules for Elementor layouts, on pages where
+ * Elementor's stylesheet is on the page at all.
+ *
+ * See bin/build-elementor-images.js for why they are needed.
+ *
+ * @return void
+ */
+function iflynepal_elementor_enqueue_image_rules() {
+	if ( ! wp_style_is( 'elementor-frontend', 'enqueued' ) ) {
+		return;
+	}
+
+	wp_enqueue_style(
+		'iflynepal-elementor-images',
+		IFLYNEPAL_URI . '/assets/css/elementor-images.css',
+		array( 'iflynepal-main' ),
+		iflynepal_asset_version( 'assets/css/elementor-images.css' )
+	);
+}
+add_action( 'wp_enqueue_scripts', 'iflynepal_elementor_enqueue_image_rules', 99 );
