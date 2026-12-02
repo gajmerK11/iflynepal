@@ -27,14 +27,22 @@ get_header();
 
 <main id="primary" class="site-main">
 	<?php
-	get_template_part( 'template-parts/visa/hero-section' );
-	get_template_part( 'template-parts/visa/services-section' );
-	get_template_part( 'template-parts/visa/types-section' );
-	get_template_part( 'template-parts/visa/destinations-section' );
-	get_template_part( 'template-parts/visa/process-section' );
-	get_template_part( 'template-parts/visa/packages-section' );
-	get_template_part( 'template-parts/visa/notice-section' );
-	get_template_part( 'template-parts/visa/cta-section' );
+	if ( function_exists( 'iflynepal_elementor_renders_page' ) && iflynepal_elementor_renders_page() ) {
+		// Opened in Elementor: the fixed sections are section widgets in its layout.
+		while ( have_posts() ) {
+			the_post();
+			the_content();
+		}
+	} else {
+		get_template_part( 'template-parts/visa/hero-section' );
+		get_template_part( 'template-parts/visa/services-section' );
+		get_template_part( 'template-parts/visa/types-section' );
+		get_template_part( 'template-parts/visa/destinations-section' );
+		get_template_part( 'template-parts/visa/process-section' );
+		get_template_part( 'template-parts/visa/packages-section' );
+		get_template_part( 'template-parts/visa/notice-section' );
+		get_template_part( 'template-parts/visa/cta-section' );
+	}
 	?>
 </main><!-- #primary -->
 

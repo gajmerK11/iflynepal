@@ -27,26 +27,34 @@ get_header();
 
 <main id="primary" class="site-main">
 	<?php
-	get_template_part( 'template-parts/about-country/hero-section' );
-	get_template_part( 'template-parts/about-country/index-bar' );
-
-	$iflynepal_first = true;
-
-	foreach ( array_keys( iflynepal_country_chapters() ) as $iflynepal_slug ) {
-		if ( ! iflynepal_country_has_chapter( $iflynepal_slug ) ) {
-			continue;
+	if ( function_exists( 'iflynepal_elementor_renders_page' ) && iflynepal_elementor_renders_page() ) {
+		// Opened in Elementor: the hero, index and each chapter are section widgets in its layout.
+		while ( have_posts() ) {
+			the_post();
+			the_content();
 		}
+	} else {
+		get_template_part( 'template-parts/about-country/hero-section' );
+		get_template_part( 'template-parts/about-country/index-bar' );
 
-		get_template_part(
-			'template-parts/about-country/chapter',
-			null,
-			array(
-				'slug'  => $iflynepal_slug,
-				'first' => $iflynepal_first,
-			)
-		);
+		$iflynepal_first = true;
 
-		$iflynepal_first = false;
+		foreach ( array_keys( iflynepal_country_chapters() ) as $iflynepal_slug ) {
+			if ( ! iflynepal_country_has_chapter( $iflynepal_slug ) ) {
+				continue;
+			}
+
+			get_template_part(
+				'template-parts/about-country/chapter',
+				null,
+				array(
+					'slug'  => $iflynepal_slug,
+					'first' => $iflynepal_first,
+				)
+			);
+
+			$iflynepal_first = false;
+		}
 	}
 	?>
 </main><!-- #primary -->

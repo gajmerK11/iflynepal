@@ -27,14 +27,22 @@ get_header();
 
 <main id="primary" class="site-main">
 	<?php
-	get_template_part( 'template-parts/csr/hero-section' );
-	get_template_part( 'template-parts/csr/commitment-section' );
-	get_template_part( 'template-parts/csr/pledge-section' );
-	get_template_part( 'template-parts/csr/pillars-section' );
-	get_template_part( 'template-parts/csr/community-section' );
-	get_template_part( 'template-parts/csr/empowerment-section' );
-	get_template_part( 'template-parts/csr/accountability-section' );
-	get_template_part( 'template-parts/csr/close-section' );
+	if ( function_exists( 'iflynepal_elementor_renders_page' ) && iflynepal_elementor_renders_page() ) {
+		// Opened in Elementor: the fixed sections are section widgets in its layout.
+		while ( have_posts() ) {
+			the_post();
+			the_content();
+		}
+	} else {
+		get_template_part( 'template-parts/csr/hero-section' );
+		get_template_part( 'template-parts/csr/commitment-section' );
+		get_template_part( 'template-parts/csr/pledge-section' );
+		get_template_part( 'template-parts/csr/pillars-section' );
+		get_template_part( 'template-parts/csr/community-section' );
+		get_template_part( 'template-parts/csr/empowerment-section' );
+		get_template_part( 'template-parts/csr/accountability-section' );
+		get_template_part( 'template-parts/csr/close-section' );
+	}
 	?>
 </main><!-- #primary -->
 

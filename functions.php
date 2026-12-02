@@ -50,3 +50,8 @@ require_once IFLYNEPAL_DIR . '/inc/admin-translation-column.php';
 require_once IFLYNEPAL_DIR . '/inc/admin-translation-grouping.php';
 require_once IFLYNEPAL_DIR . '/inc/auto-translate-content.php';
 require_once IFLYNEPAL_DIR . '/inc/admin-bar-locale.php';
+
+// Elementor loads before the theme, so its `elementor/loaded` action has already fired here.
+if ( did_action( 'elementor/loaded' ) ) {
+	require_once IFLYNEPAL_DIR . '/inc/elementor/elementor.php';
+}
