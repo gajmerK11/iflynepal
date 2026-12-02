@@ -650,7 +650,75 @@ function iflynepal_elementor_renders_page( $post_id = 0 ) {
 
 	$document = $plugin->documents->get( $post_id );
 
-	return $document && $document->is_built_with_elementor();
+	// Built with Elementor AND saved with content: a page that only carries the
+	// edit-mode flag (opened once, never saved) keeps drawing its fixed sections.
+	return $document && $document->is_built_with_elementor() && iflynepal_elementor_has_saved_layout( $post_id );
+}
+
+/**
+ * Whether a page has Elementor content stored of its own.
+ *
+ * The pre-filled starting layout (see iflynepal_elementor_seed_layout()) is only
+ * ever handed out while someone is editing, so on the live site this reads what
+ * was really saved.
+ *
+ * @param int $post_id Page ID.
+ * @return bool
+ */
+function iflynepal_elementor_has_saved_layout( $post_id ) {
+	$stored = get_post_meta( (int) $post_id, '_elementor_data', true );
+
+	return ! empty( is_string( $stored ) ? json_decode( $stored, true ) : $stored );
+}
+
+/**
+ * Whether the current request is someone using the Elementor editor on a post.
+ *
+ * The editor itself, its preview frame, or its AJAX calls, by a user who may
+ * edit that post. Nothing a visitor does counts.
+ *
+ * @param int $post_id Post ID (a revision is fine).
+ * @return bool
+ */
+function iflynepal_elementor_is_editing( $post_id ) {
+	if ( ! is_user_logged_in() || ! current_user_can( 'edit_post', (int) $post_id ) ) {
+		return false;
+	}
+
+	// phpcs:disable WordPress.Security.NonceVerification.Recommended -- only reads which Elementor screen is asked for; the editor does its own checks.
+	$action = isset( $_REQUEST['action'] ) ? sanitize_key( wp_unslash( $_REQUEST['action'] ) ) : '';
+
+	return 'elementor' === $action
+		|| isset( $_GET['elementor-preview'] )
+		|| ( wp_doing_ajax() && 'elementor_ajax' === $action );
+	// phpcs:enable WordPress.Security.NonceVerification.Recommended
+}
+
+/**
+ * Whether the current front-end request is one where the theme's Elementor
+ * support is in use: a page on one of the listed templates drawn through
+ * Elementor, or any other part of the site that says so (the booking plugin's
+ * archives and packages).
+ *
+ * Everything the theme changes about styles for Elementor is limited to these
+ * requests, so a page built in Elementor for another purpose is left as it was.
+ *
+ * @return bool
+ */
+function iflynepal_elementor_is_our_request() {
+	$ours = false;
+
+	if ( is_singular( 'page' ) ) {
+		$page_id = get_queried_object_id();
+		$ours    = '' !== iflynepal_elementor_page_template( $page_id ) && iflynepal_elementor_renders_page( $page_id );
+	}
+
+	/**
+	 * Whether this request is one the theme's Elementor support covers.
+	 *
+	 * @param bool $ours True for a listed page template drawn through Elementor.
+	 */
+	return (bool) apply_filters( 'iflynepal_elementor_is_our_request', $ours );
 }
 
 /**
@@ -729,8 +797,15 @@ function iflynepal_elementor_seed_layout( $value, $object_id, $meta_key ) {
 
 	// The editor opens a page's autosave instead of the page when the autosave
 	// is newer, so an empty autosave is seeded from its page's template.
-	$page_id  = wp_is_post_revision( $object_id );
-	$template = iflynepal_elementor_page_template( $page_id ? $page_id : $object_id );
+	$page_id = wp_is_post_revision( $object_id );
+	$page_id = $page_id ? $page_id : (int) $object_id;
+
+	// Only while someone is editing: visitors and the live page see what was saved.
+	if ( ! iflynepal_elementor_is_editing( $page_id ) ) {
+		return $value;
+	}
+
+	$template = iflynepal_elementor_page_template( $page_id );
 
 	if ( '' === $template ) {
 		return $value;
@@ -822,7 +897,7 @@ add_filter( 'get_post_metadata', 'iflynepal_elementor_seed_layout', 10, 3 );
  * @return string[]
  */
 function iflynepal_elementor_style_order( $handles ) {
-	if ( ! in_array( 'elementor-frontend', $handles, true ) ) {
+	if ( ! in_array( 'elementor-frontend', $handles, true ) || ! iflynepal_elementor_is_our_request() ) {
 		return $handles;
 	}
 
@@ -860,7 +935,7 @@ add_filter( 'print_styles_array', 'iflynepal_elementor_style_order', 20 );
  * @return void
  */
 function iflynepal_elementor_enqueue_image_rules() {
-	if ( ! wp_style_is( 'elementor-frontend', 'enqueued' ) ) {
+	if ( ! wp_style_is( 'elementor-frontend', 'enqueued' ) || ! iflynepal_elementor_is_our_request() ) {
 		return;
 	}
 
