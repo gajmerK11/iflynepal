@@ -51,8 +51,34 @@
 		}
 	} );
 
+	/* The breadcrumb row is pinned under the docked header on desktop, so its
+	   real height (it wraps on a long title) is handed to the stylesheet, which
+	   hangs the sidebar and the heading offsets from it. The spy's line sits
+	   just under that pinned stack. */
+	var reader = document.querySelector( '.post-reader' );
+	var intro = reader ? reader.querySelector( '.post-intro' ) : null;
 	var LINE = 120;
 	var holdSpy = null;
+
+	var measureIntro = function () {
+		if ( ! reader || ! intro ) {
+			return;
+		}
+
+		var pinned = window.matchMedia( '(min-width: 1081px)' ).matches;
+
+		if ( pinned ) {
+			reader.style.setProperty( '--pr-intro', intro.offsetHeight + 'px' );
+			LINE = intro.getBoundingClientRect().height + parseFloat( window.getComputedStyle( reader ).getPropertyValue( '--pr-top' ) || 70 ) + 24;
+		} else {
+			reader.style.removeProperty( '--pr-intro' );
+			LINE = 120;
+		}
+	};
+
+	measureIntro();
+	window.addEventListener( 'resize', measureIntro );
+	window.addEventListener( 'load', measureIntro );
 
 	var setCurrent = function ( target ) {
 		tocLinks.forEach( function ( link ) {

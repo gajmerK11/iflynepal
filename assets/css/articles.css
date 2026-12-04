@@ -304,6 +304,19 @@
 .post-layout{display:grid; grid-template-columns:300px minmax(0,1fr); gap:56px; align-items:start}
 .post-aside{position:sticky; top:28px}
 .aside-card{display:flex; flex-direction:column; max-height:calc(100vh - 56px); padding:24px 22px 20px; border:1px solid var(--line); border-radius:var(--r-lg); background:#fff; box-shadow:0 24px 64px rgba(4,26,64,.1)}
+/* Desktop reader: the breadcrumb row pins under the docked header and the
+   sidebar pins under that, so only the post itself scrolls. --pr-intro is the
+   row's real height, written by assets/js/articles/single.js; 114px is the
+   fallback before it runs. Below 1080px the sidebar is gone and the screen is
+   short, so nothing is pinned there. */
+@media (min-width:1081px){
+  .post-reader{--pr-top:70px; --pr-intro:114px}
+  body.admin-bar .post-reader{--pr-top:102px}
+  .post-reader .post-intro{position:sticky; top:var(--pr-top); z-index:25; background:var(--paper)}
+  .post-reader .post-aside{top:calc(var(--pr-top) + var(--pr-intro) + 20px)}
+  .post-reader .aside-card{max-height:calc(100vh - var(--pr-top) - var(--pr-intro) - 44px)}
+  .post-reader .post-content h2,.post-reader .post-content h3{scroll-margin-top:calc(var(--pr-top) + var(--pr-intro) + 16px)}
+}
 .aside-label{margin:0 0 14px; color:var(--navy); font-size:11px; font-weight:900; letter-spacing:.15em; text-transform:uppercase}
 .aside-rule{flex:none; height:1px; margin:20px 0; border:0; background:var(--line)}
 .aside-author{display:flex; align-items:center; gap:13px}

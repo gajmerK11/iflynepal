@@ -33,8 +33,11 @@ while ( have_posts() ) :
 
 		<?php
 		get_template_part( 'template-parts/articles/single-hero-section' );
+		// One wrapper so the pinned breadcrumb row and sidebar end with the post (articles.css).
+		echo '<div class="post-reader">';
 		get_template_part( 'template-parts/articles/single-intro-section' );
 		get_template_part( 'template-parts/articles/single-main-section' );
+		echo '</div>';
 		get_template_part( 'template-parts/articles/related-section' );
 		?>
 
