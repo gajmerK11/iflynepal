@@ -37,6 +37,7 @@ require_once IFLYNEPAL_DIR . '/inc/template-functions.php';
 require_once IFLYNEPAL_DIR . '/inc/walkers/class-ifly-nepal-nav-walker.php';
 require_once IFLYNEPAL_DIR . '/inc/walkers/class-ifly-nepal-footer-nav-walker.php';
 require_once IFLYNEPAL_DIR . '/inc/cpts/testimonial-cpt.php';
+require_once IFLYNEPAL_DIR . '/inc/cpts/compare-cpt.php';
 require_once IFLYNEPAL_DIR . '/inc/testimonial-links.php';
 require_once IFLYNEPAL_DIR . '/inc/meta-boxes/class-ifly-nepal-testimonial-meta-box.php';
 require_once IFLYNEPAL_DIR . '/inc/settings/class-ifly-nepal-testimonial-links-settings.php';
@@ -54,4 +55,5 @@ require_once IFLYNEPAL_DIR . '/inc/admin-bar-locale.php';
 // Elementor loads before the theme, so its `elementor/loaded` action has already fired here.
 if ( did_action( 'elementor/loaded' ) ) {
 	require_once IFLYNEPAL_DIR . '/inc/elementor/elementor.php';
+	require_once IFLYNEPAL_DIR . '/inc/elementor/compare-archive.php';
 }
