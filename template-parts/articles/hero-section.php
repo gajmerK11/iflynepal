@@ -34,9 +34,10 @@ $iflynepal_articles_base   = iflynepal_section_archive_url();
 $iflynepal_articles_found  = (int) $GLOBALS['wp_query']->found_posts;
 $iflynepal_articles_labels = iflynepal_section_labels();
 
-// On an Articles category, the category's name takes the headline's place.
-$iflynepal_articles_term = iflynepal_section_current_term();
-$iflynepal_articles_cat  = ( $iflynepal_articles_term && IFLYNEPAL_ARTICLE_CATEGORY === $iflynepal_articles_term->taxonomy )
+// On a category of either section, its name takes the headline's place.
+$iflynepal_articles_term    = iflynepal_section_current_term();
+$iflynepal_articles_section = iflynepal_section();
+$iflynepal_articles_cat     = ( $iflynepal_articles_term && $iflynepal_articles_section && $iflynepal_articles_section['category'] === $iflynepal_articles_term->taxonomy )
 	? $iflynepal_articles_term->name
 	: '';
 
