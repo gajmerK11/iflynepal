@@ -34,6 +34,12 @@ $iflynepal_articles_base   = iflynepal_section_archive_url();
 $iflynepal_articles_found  = (int) $GLOBALS['wp_query']->found_posts;
 $iflynepal_articles_labels = iflynepal_section_labels();
 
+// On an Articles category, the category's name takes the headline's place.
+$iflynepal_articles_term = iflynepal_section_current_term();
+$iflynepal_articles_cat  = ( $iflynepal_articles_term && IFLYNEPAL_ARTICLE_CATEGORY === $iflynepal_articles_term->taxonomy )
+	? $iflynepal_articles_term->name
+	: '';
+
 /*
  * Articles and Blogs are two different Customizer panels reading and writing
  * two different theme mods, but this one template draws the hero for both —
@@ -91,7 +97,7 @@ $iflynepal_hero_lead_id  = 'hero-lead-' . iflynepal_section_key();
 
 			<?php else : ?>
 
-				<h1 id="<?php echo esc_attr( $iflynepal_hero_title_id ); ?>"><?php echo iflynepal_section_hero_title_html(); ?></h1>
+				<h1 id="<?php echo esc_attr( $iflynepal_hero_title_id ); ?>"><?php echo '' !== $iflynepal_articles_cat ? iflynepal_hero_title_words( esc_html( $iflynepal_articles_cat ) ) : iflynepal_section_hero_title_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></h1>
 
 				<?php if ( '' !== $iflynepal_articles_lead || is_customize_preview() ) : ?>
 					<p class="lead" id="<?php echo esc_attr( $iflynepal_hero_lead_id ); ?>"><?php echo esc_html( $iflynepal_articles_lead ); ?></p>

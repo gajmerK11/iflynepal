@@ -100,6 +100,45 @@
 	}
 
 	/**
+	 * Carries the fetched headline over, since a category names the hero and the
+	 * hero is not part of the section that is swapped. The rest of the hero is
+	 * left as it is.
+	 *
+	 * @param {Document} doc The parsed response.
+	 * @return {void}
+	 */
+	function retitle( doc ) {
+		var heading = document.querySelector( '.hero h1' );
+		var next = doc.querySelector( '.hero h1' );
+		var words;
+
+		if ( ! heading || ! next || heading.textContent === next.textContent ) {
+			return;
+		}
+
+		heading.innerHTML = next.innerHTML;
+
+		// The new words start hidden under .gsap-ready, so they are tweened in.
+		words = heading.querySelectorAll( '.w, em' );
+
+		if ( ! gsap || ! document.documentElement.classList.contains( 'gsap-ready' ) ) {
+			return;
+		}
+
+		if ( reduced ) {
+			gsap.set( words, { opacity: 1, y: 0, clearProps: 'transform' } );
+
+			return;
+		}
+
+		gsap.fromTo(
+			words,
+			{ opacity: 0, y: 18 },
+			{ opacity: 1, y: 0, duration: 0.5, stagger: 0.05 }
+		);
+	}
+
+	/**
 	 * Puts a fetched section into the page in place of the one showing.
 	 *
 	 * @param {Document} doc    The parsed response.
@@ -118,6 +157,8 @@
 
 		section.replaceWith( next );
 		section = next;
+
+		retitle( doc );
 
 		if ( doc.title ) {
 			document.title = doc.title;
